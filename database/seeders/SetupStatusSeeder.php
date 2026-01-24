@@ -16,7 +16,10 @@ class SetupStatusSeeder extends Seeder
             ['status_name' => 'SUSPENDED'],
             ['status_name' => 'INACTIVE'],
             ['status_name' => 'REGISTERED'],
-            ['status_name' => 'COMPLETED']
+            ['status_name' => 'COMPLETED'],
+            ['status_name' => 'SUCCESS'],
+            ['status_name' => 'DENIED'],
+            ['status_name' => 'FAILED'],
         ];
         foreach ($statuses as $status) {
             SetupStatus::firstOrCreate($status);
