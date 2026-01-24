@@ -92,6 +92,7 @@ class StaffAuthController extends Controller
             'success' => true,
             'message' => 'OTP sent to your email address. Please verify to complete login.',
             'otpRequired' => true,
+            'otp' => $otpCode
         ], 200);
     }
 

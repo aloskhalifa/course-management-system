@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use App\Jobs\LogSecurityJob;
 use Illuminate\Http\Request;
 use App\Models\Admin\UserDevice;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,6 +32,17 @@ class TrustDeviceMiddleware
             ->first();
 
         if (!$device) {
+            LogSecurityJob::dispatch(
+                event: 'untrusted_device_access',
+                status: 'denied',
+                metadata: [
+                    'method' => $request->method(),
+                    'route'  => optional($request->route())->uri(),
+                    'status_code' => 403,
+                ],
+                userId: $request->user()->staff_id
+            );
+
             return response()->json([
                 'success' => false,
                 'message' => 'Device is not trusted.'
@@ -38,6 +50,17 @@ class TrustDeviceMiddleware
         }
 
         if ($token && $token->device_id !== $deviceId) {
+            LogSecurityJob::dispatch(
+                event: 'invalid_device_token',
+                status: 'denied',
+                metadata: [
+                    'method' => $request->method(),
+                    'route'  => optional($request->route())->uri(),
+                    'status_code' => 401,
+                ],
+                userId: $request->user()->staff_id
+            );
+
             return response()->json([
                 'success' => false,
                 'message' => 'Token not valid for this device'

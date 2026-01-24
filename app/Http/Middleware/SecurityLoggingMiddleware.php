@@ -3,8 +3,8 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use App\Jobs\LogSecurityJob;
 use Illuminate\Http\Request;
-use App\Services\Logs\SecurityLogger;
 
 
 class SecurityLoggingMiddleware
@@ -13,18 +13,18 @@ class SecurityLoggingMiddleware
     {
         $response = $next($request);
 
-        if ($request->route()) {
+        if (!$request->user()) {
 
             $statusCode = $response->getStatusCode();
 
-            SecurityLogger::log(
-                event: 'route_access',
+            LogSecurityJob::dispatch(
+                event: 'unauthenticated_access_attempt',
                 status: $this->mapStatus($statusCode),
                 metadata: [
                     'method' => $request->method(),
-                    'route'  => $request->route()->uri(),
+                    'route'  => optional($request->route())->uri(),
                     'status_code' => $statusCode,
-                ]
+                ],
             );
         }
 

@@ -27,7 +27,7 @@ Route::prefix('v1')->group(function () {
             Route::post('finish-password-reset', [StaffAuthController::class, 'finishPasswordReset'])->middleware('throttle:5,1');
         });
         
-        Route::middleware(['auth:staff', 'security.log', 'trust.device'])->group(function () {
+        Route::middleware(['security.log', 'auth:staff', 'trust.device'])->group(function () {
             Route::get('auth/profile', [StaffAuthController::class, 'authProfile']);
             Route::post('auth/logout', [StaffAuthController::class, 'logout']);
             Route::apiResource('roles', RoleController::class)->middleware('permission:manage roles');

@@ -2,8 +2,13 @@
 
 use App\Http\Middleware\GlobalApiKey;
 use Illuminate\Foundation\Application;
+use App\Http\Middleware\TrustDeviceMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use App\Http\Middleware\SecurityLoggingMiddleware;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,13 +18,22 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->api(GlobalApiKey::class);
+        $middleware->api(prepend: [
+            GlobalApiKey::class,
+        ]);
+
         $middleware->alias([
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
-            'trust.device' => \App\Http\Middleware\TrustDeviceMiddleware::class,
-            'security.log' => \App\Http\Middleware\SecurityLoggingMiddleware::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'trust.device' => TrustDeviceMiddleware::class,
+            'security.log' => SecurityLoggingMiddleware::class,
+        ]);
+
+        $middleware->priority([
+            GlobalApiKey::class,
+            SecurityLoggingMiddleware::class,
+            TrustDeviceMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
